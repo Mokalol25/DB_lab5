@@ -42,21 +42,49 @@ class UserDAO:
                 db.commit()
                 return cursor.rowcount
     
-    
-    
-    
     def insert_10_nonames(self):
         with self._get_connection() as db:
             with db.cursor() as cursor:
-                # Викликаємо процедуру без параметрів
                 cursor.callproc('insert_10_nonames')
+                
+                # ОСЬ ЦЕЙ РЯДОК ОБОВ'ЯЗКОВИЙ, БЕЗ НЬОГО БАЗА НЕ ЗБЕРІГАЄ РЕЗУЛЬТАТ!
                 db.commit()
-                return True
 
     def run_cursor_split(self):
         with self._get_connection() as db:
             with db.cursor() as cursor:
-                # Викликаємо процедуру з курсором
                 cursor.callproc('cursor_random_split')
                 db.commit()
                 return True
+    
+    def get_users_log(self):
+        with self._get_connection() as db:
+            with db.cursor(dictionary=True) as cursor:
+                cursor.execute("SELECT * FROM users_log ORDER BY action_time DESC")
+                return cursor.fetchall()
+
+    # --- методи для тригерів та процедур ---
+    def insert_user_stat(self, user_id, matches, points):
+        with self._get_connection() as db:
+            with db.cursor() as cursor:
+                cursor.callproc('insert_user_stat', (user_id, matches, points))
+                db.commit()
+
+    def insert_server_member_by_name(self, username, server_name):
+        with self._get_connection() as db:
+            with db.cursor() as cursor:
+                cursor.callproc('insert_server_member_by_name', (username, server_name))
+                db.commit()
+
+    def show_max_points(self):
+        with self._get_connection() as db:
+            with db.cursor() as cursor:
+                cursor.callproc('show_max_points')
+                for result in cursor.stored_results():
+                    return result.fetchone()[0]
+
+    def test_prevent_member_delete(self):
+        with self._get_connection() as db:
+            with db.cursor() as cursor:
+                cursor.execute("DELETE FROM server_members LIMIT 1")
+                db.commit()

@@ -34,9 +34,6 @@ def update_user(user_id):
 def delete_user(user_id):
     return user_controller.delete(user_id)
 
-
-
-
 @user_bp.route('/insert-nonames', methods=['POST'])
 def insert_nonames():
     return user_controller.insert_10_nonames()
@@ -44,3 +41,24 @@ def insert_nonames():
 @user_bp.route('/run-cursor', methods=['POST'])
 def run_cursor():
     return user_controller.run_cursor_split()
+
+# --- НОВІ МАРШРУТИ ---
+@user_bp.route('/insert-stat', methods=['POST'])
+def insert_stat():
+    return user_controller.insert_user_stat()
+
+@user_bp.route('/add-member-name', methods=['POST'])
+def add_member_name():
+    return user_controller.insert_server_member_by_name()
+
+@user_bp.route('/max-points', methods=['GET'])
+def max_points():
+    return user_controller.show_max_points()
+
+@user_bp.route('/test-member-delete', methods=['DELETE'])
+def test_member_delete():
+    return user_controller.test_prevent_member_delete()
+
+@user_bp.route('/logs', methods=['GET'])
+def get_logs():
+    return user_controller.get_users_log()
